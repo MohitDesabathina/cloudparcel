@@ -1,0 +1,5 @@
+# CloudParcel | 2026-12-29
+Loopback-only synthetic transfers. 5 MiB numbered parts, total length 1–64 MiB or smaller nonempty files. Reserve quota before accepting data. Allow restart with previously verified parts. Each part and final object must match SHA-256. Persist upload metadata and scan state. Multipart upload to a local S3-compatible server via AWS SDK, SQS dispatch to ElasticMQ, idempotent scanner and processing report. Only clean objects receive signed time-limited fetch links. Never execute uploads. UI generates benign synthetic text and demonstrates retries and expiry. Local filesystem private. CDK synth and template assertions for S3, SQS, ECS and Lambda, never deploy.
+
+## Self-review
+No actual malware detection claim. Test synthetic rejection marker and disclose policy. Preserve retryable state across service loss, verify idempotent part writes and finalization, reject mutation, expired and modified links, missing parts and excess quota. Verify cold and cached setup, keyboard and theme captures, populated benchmark and deterministic release. Cost estimate must distinguish local mode and hypothetical cloud use. No AWS identity or live resources.
