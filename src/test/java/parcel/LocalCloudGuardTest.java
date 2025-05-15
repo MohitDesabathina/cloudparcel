@@ -19,7 +19,13 @@ class LocalCloudGuardTest {
             assertThrows(IllegalArgumentException.class,()->LocalCloud.validateKey(key));
     }
 
-    
+    @Test void strictDownloadLength()throws IOException {
+        byte[] raw={1,2,3};
+        assertArrayEquals(raw,LocalCloud.readObject(new ByteArrayInputStream(raw),3L));
+        for(long length:new long[]{0,2,4,Transfers.MAX+1L,Long.MAX_VALUE})
+            assertThrows(IOException.class,()->LocalCloud.readObject(new ByteArrayInputStream(raw),length));
+        assertThrows(IOException.class,()->LocalCloud.readObject(new ByteArrayInputStream(raw),null));
+    }
 
     
 }
