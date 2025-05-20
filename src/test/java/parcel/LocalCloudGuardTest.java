@@ -27,5 +27,14 @@ class LocalCloudGuardTest {
         assertThrows(IOException.class,()->LocalCloud.readObject(new ByteArrayInputStream(raw),null));
     }
 
-    
+    @Test void sizesCheckedBeforeStartingMultipart()throws IOException {
+        var root=Files.createTempDirectory(Path.of("target"),"parts");
+        var chunk=Files.write(root.resolve("chunk"),new byte[Transfers.PART]);
+        var tail=Files.writeString(root.resolve("tail"),"ok");
+        assertEquals(List.of((long)Transfers.PART,2L),LocalCloud.sizes(List.of(chunk,tail)));
+        assertThrows(IllegalArgumentException.class,()->LocalCloud.sizes(List.of()));
+        assertThrows(IllegalArgumentException.class,()->LocalCloud.sizes(List.of(tail,chunk)));
+        assertThrows(IllegalArgumentException.class,()->LocalCloud.sizes(Collections.nCopies(13,chunk)));
+        assertThrows(IllegalArgumentException.class,()->LocalCloud.sizes(List.of(root)));
+    }
 }
