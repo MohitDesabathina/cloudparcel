@@ -1,0 +1,54 @@
+package parcel;
+
+import java.io.IOException;
+import java.nio.file.*;
+import java.time.Clock;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.server.ResponseStatusException;
+import static org.junit.jupiter.api.Assertions.*;
+import static parcel.Transfers.*;
+
+class RecoveryTest {
+    @TempDir Path root;
+    Transfers open() throws IOException {return new Transfers(root,null,Clock.systemUTC());}
+
+    @Test void repairOnlyDamagedPartsAndKeepEvidence()throws Exception{
+        byte[] first=new byte[PART],tail={42},whole=Arrays.copyOf(first,PART+1);
+        whole[PART]=42;
+        UUID id;
+        try(var t=open()){
+            id=t.start(whole.length,sha(whole)).id();
+            assertEquals("NEW",t.plan(id).parts().getFirst().status());
+            t.put(id,0,sha(first),first);
+            t.put(id,1,sha(tail),tail);
+            Files.move(t.part(id,0),root.resolve("detached"));
+            Files.write(t.part(id,1),new byte[]{9});
+        }
+        try(var t=open()){
+            assertEquals(List.of("MISSING","CORRUPT"),t.plan(id).parts().stream().map(PartInfo::status).toList());
+            assertThrows(IllegalStateException.class,()->t.finish(id));
+            t.put(id,1,sha(tail),tail);
+            assertEquals(1,t.plan(id).verifiedBytes());
+            assertEquals(1,t.usage().archivedBytes());
+            try(var copies=Files.newDirectoryStream(root,"*.bak")){
+                assertArrayEquals(new byte[]{9},Files.readAllBytes(copies.iterator().next()));
+            }
+            t.put(id,0,sha(first),first);
+            assertEquals("VERIFIED",t.plan(id).integrity());
+            assertEquals(sha(whole),t.plan(id).wholeDigest());
+            assertThrows(IllegalStateException.class,()->t.restart(id,sha(whole)));
+        }
+        try(var t=open()){
+            assertEquals(1,t.usage().archivedBytes());
+            assertEquals(QUOTA-whole.length,t.usage().remainingBytes());
+            assertEquals(whole.length,t.usage().recordedBytes());
+            assertEquals(whole.length,t.plan(id).verifiedBytes());
+        }
+    }
+
+    
+    
+}
