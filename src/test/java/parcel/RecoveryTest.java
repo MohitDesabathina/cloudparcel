@@ -49,6 +49,28 @@ class RecoveryTest {
         }
     }
 
-    
+    @Test void mismatchedInputNeverDispatchesAndCanRestart()throws Exception{
+        byte[] correct={1,2},wrong={3,4};
+        UUID id;
+        try(var t=open()){
+            id=t.start(2,sha(correct)).id();
+            t.put(id,0,sha(wrong),wrong);
+            assertEquals("MISMATCH",t.plan(id).integrity());
+            assertThrows(IllegalStateException.class,()->t.finish(id));
+            assertThrows(IllegalStateException.class,()->t.restart(id,sha(wrong)));
+            assertEquals("Uploading",t.find(id).state());
+            assertTrue(t.restart(id,sha(correct)).parts().isEmpty());
+            assertEquals(0,t.usage().recordedBytes());
+            assertTrue(t.usage().archivedBytes()>wrong.length);
+        }
+        try(var t=open()){
+            assertEquals("NEW",t.plan(id).parts().getFirst().status());
+            t.put(id,0,sha(correct),correct);
+            assertEquals("VERIFIED",t.plan(id).integrity());
+            try(var backups=Files.newDirectoryStream(root,"*.part.*.bak")){
+                assertArrayEquals(wrong,Files.readAllBytes(backups.iterator().next()));
+            }
+        }
+    }
     
 }
