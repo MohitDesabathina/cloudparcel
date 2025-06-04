@@ -72,5 +72,19 @@ class RecoveryTest {
             }
         }
     }
-    
+    @Test void rejectsOversizeMetadataAndChunkedBody()throws Exception{
+        try(var t=open()){
+            var api=new Api(t);
+            var request=new MockHttpServletRequest(){
+                @Override public long getContentLengthLong(){return -1;}
+            };
+            request.setContent(new byte[2049]);
+            assertEquals(413,assertThrows(ResponseStatusException.class,()->api.start(request)).getStatusCode().value());
+            request.setContent(new byte[PART+1]);
+            assertEquals(413,assertThrows(ResponseStatusException.class,
+                    ()->api.part(UUID.randomUUID(),0,"bad",request)).getStatusCode().value());
+        }
+        Files.write(root.resolve(UUID.randomUUID()+".json"),new byte[METADATA_LIMIT+1]);
+        assertThrows(IOException.class,this::open);
+    }
 }
