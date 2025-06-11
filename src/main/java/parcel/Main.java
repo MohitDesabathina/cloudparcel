@@ -51,7 +51,8 @@ class Api {
             return Map.of("files",store.list(),"online",online,"quota",Transfers.QUOTA,"usage",store.usage());
         }
     }
-    
+    @GetMapping("/api/{id}/plan")
+    Transfers.Plan plan(@PathVariable UUID id)throws IOException{return store.plan(id);}
     
     private static byte[] read(HttpServletRequest request,int limit)throws IOException{
         if(request.getContentLengthLong()>limit)throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE);
