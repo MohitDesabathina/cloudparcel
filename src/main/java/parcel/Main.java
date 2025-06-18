@@ -53,7 +53,10 @@ class Api {
     }
     @GetMapping("/api/{id}/plan")
     Transfers.Plan plan(@PathVariable UUID id)throws IOException{return store.plan(id);}
-    
+    @PostMapping(value="/api/{id}/restart",headers="X-Parcel=local")
+    Transfers.FileInfo restart(@PathVariable UUID id,@RequestHeader("X-Digest") String digest)throws IOException{
+        return store.restart(id,digest);
+    }
     private static byte[] read(HttpServletRequest request,int limit)throws IOException{
         if(request.getContentLengthLong()>limit)throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE);
         var data=request.getInputStream().readNBytes(limit+1);
