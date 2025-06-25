@@ -63,7 +63,13 @@ class Api {
         if(data.length>limit)throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE);
         return data;
     }
-    
+    @PostMapping(value="/api",headers="X-Parcel=local")
+    Transfers.FileInfo start(HttpServletRequest request)throws IOException{
+        var data=store.json.readValue(read(request,2048),Map.class);
+        if(data==null||data.size()!=2||!(data.get("bytes") instanceof Integer size)
+                ||!(data.get("digest") instanceof String digest))throw new IllegalArgumentException();
+        return store.start(size,digest);
+    }
     
     
     
