@@ -70,7 +70,11 @@ class Api {
                 ||!(data.get("digest") instanceof String digest))throw new IllegalArgumentException();
         return store.start(size,digest);
     }
-    
+    @PutMapping(value="/api/{id}/{part}",headers="X-Parcel=local")
+    Transfers.FileInfo part(@PathVariable UUID id,@PathVariable int part,@RequestHeader("X-Digest") String digest,
+                            HttpServletRequest request)throws Exception{
+        return store.put(id,part,digest,read(request,Transfers.PART));
+    }
     
     
     
