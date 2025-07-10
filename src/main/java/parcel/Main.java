@@ -75,7 +75,8 @@ class Api {
                             HttpServletRequest request)throws Exception{
         return store.put(id,part,digest,read(request,Transfers.PART));
     }
-    
+    @PostMapping(value="/api/{id}/finish",headers="X-Parcel=local")
+    Transfers.FileInfo finish(@PathVariable UUID id)throws Exception{return store.finish(id);}
     
     
     @Scheduled(fixedDelay=1200)
