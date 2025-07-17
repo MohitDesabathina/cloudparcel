@@ -77,7 +77,8 @@ class Api {
     }
     @PostMapping(value="/api/{id}/finish",headers="X-Parcel=local")
     Transfers.FileInfo finish(@PathVariable UUID id)throws Exception{return store.finish(id);}
-    
+    @PostMapping(value="/api/{id}/link",headers="X-Parcel=local")
+    Map<String,String> link(@PathVariable UUID id){return Map.of("url",store.link(id,120));}
     
     @Scheduled(fixedDelay=1200)
     void scan(){
