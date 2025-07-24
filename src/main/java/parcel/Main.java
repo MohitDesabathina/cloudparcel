@@ -79,7 +79,12 @@ class Api {
     Transfers.FileInfo finish(@PathVariable UUID id)throws Exception{return store.finish(id);}
     @PostMapping(value="/api/{id}/link",headers="X-Parcel=local")
     Map<String,String> link(@PathVariable UUID id){return Map.of("url",store.link(id,120));}
-    
+    @GetMapping("/fetch/{id}")
+    ResponseEntity<byte[]> download(@PathVariable UUID id,@RequestParam long end,@RequestParam String sig){
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
+            .cacheControl(CacheControl.noStore()).header("Content-Disposition","attachment; filename=parcel.txt")
+            .body(store.fetch(id,end,sig));
+    }
     @Scheduled(fixedDelay=1200)
     void scan(){
         try{store.scan();online=true;}
