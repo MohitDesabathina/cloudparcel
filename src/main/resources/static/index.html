@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudParcel · Local transfers</title>
+<link rel="stylesheet" href="/parcels.css"><script defer src="/parcels.js"></script>
+</head><body><main>
+<header><div class="brand"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34"><path d="M10 24h-1a5 5 0 0 1 0-10 8 8 0 0 1 16 0 5 5 0 0 1 0 10h-1m-7 3V14m-5 5 5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>CloudParcel</div>
+<div class="group"><small id="health">Connecting…</small><button id="theme">Dark mode</button></div></header>
+<div class="intro row"><div><h1>Local transfers</h1><p>Generate synthetic text and verify each part before scanning.</p></div><span class="label">Local simulation · SHA-256</span></div>
+<section class="summary" aria-label="Storage quota"><div><h2 id="quota">Loading quota…</h2><progress id="usage" aria-label="Reserved bytes"></progress><p id="capacity"></p></div>
+<dl><div><dt>Reservations</dt><dd id="files">—</dd></div><div><dt>Recorded</dt><dd id="recorded">—</dd></div><div><dt>Archived</dt><dd id="archived">—</dd></div></dl></section>
+<div class="layout"><aside>
+<section><h2>New parcel</h2>
+<p>Keep the file code, size and content choice to resume on another port.</p>
+<form id="transfer">
+<label>File code<input id="seed" maxlength="36" autocomplete="off" spellcheck="false" required pattern="[a-f0-9\-]{36}" title="Enter your original 36-character code or select New file"></label>
+<button type="button" id="reset">New file</button>
+<label>Size (MiB)<select id="size"><option>1<option selected>12<option>32<option>64</select></label>
+<label>Test content<select id="kind"><option>Plain text<option>Blocked marker</select></label>
+<div class="actions"><button type="button" id="pause" disabled>Pause</button><button id="send" class="primary">Start transfer</button></div></form>
+<progress id="progress" max="100" value="0" aria-label="Transfer progress"></progress>
+<p id="notice" role="status">Ready to transfer</p>
+<p>Pauses take effect between parts. The last unfinished transfer is saved in this browser when storage is available.</p>
+</section>
+<section><h2>Storage policy</h2><p>Incomplete and rejected files count toward quota. Archives and staging can increase disk usage. There is no automatic purge.</p>
+<p>The scanner checks printable text and a test marker. It provides no antivirus protection.</p></section>
+</aside><article>
+<section><div class="row"><h2>Parcel history</h2><button id="export" disabled>Export redacted CSV</button></div>
+<div class="filters"><label>Find by parcel ID<input id="q" type="search" placeholder="ID or prefix" maxlength="36"></label>
+<label>Status<select id="state"><option value="">All statuses</option><option>Uploading<option>Queued<option>Clean<option>Rejected</select></label></div>
+<small id="count" role="status"></small>
+<div id="list">Loading parcels…</div>
+<p>Links expire after two minutes or a server restart. CSV excludes IDs, codes, hashes and links.</p></section>
+<section id="plan" aria-labelledby="planHeading"><div class="row"><h2 id="planHeading" tabindex="-1">Integrity details</h2><button id="verify" hidden>Check again</button></div>
+<p id="identity"></p>
+<p id="integrity" role="status">Inspect a parcel to check its staged parts and whole-file digest.</p>
+<div id="details" hidden>
+<progress id="verified" aria-label="Verified bytes"></progress>
+<div id="parts"></div>
+<details><summary>SHA-256 digests</summary><p>Expected</p><code id="expected"></code><p>Computed</p><code id="computed"></code><div id="digests"></div></details>
+<p id="guide"></p>
+<button id="restart" hidden>Archive and restart</button>
+</div></section>
+</article></div>
+<dialog id="confirm" aria-labelledby="title"><h2 id="title">Restart this upload?</h2>
+<p id="target"></p><p>Existing staged parts will be archived and the upload will return to zero verified bytes. This consumes additional disk space. Keep your original file code.</p>
+<div class="group"><button id="cancel">Cancel</button><button id="archive">Archive and restart</button></div></dialog>
+</main></body></html>
