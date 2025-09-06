@@ -1,0 +1,2 @@
+# Local download verification
+Windows 11 Intel i5-12500T, Temurin 21.0.13.1+2. mvnw.cmd -q -Dtest=CloudTest -Dfull=true test. One persisted clean 5,242,883-byte synthetic object. Three warmups then 50 serial downloads through Transfers.fetch, including signature validation, S3Mock GET and SHA-256. Browser transport excluded. Nearest rank p50 52.2229 ms, p95 86.0562 ms, p99 88.3842 ms. Raw ns in evidence/download.csv. Only one warmed object. Not representative of remote storage.
