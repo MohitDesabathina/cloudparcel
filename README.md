@@ -4,7 +4,7 @@ CloudParcel stages synthetic files in 5 MiB parts, verifies their contents and p
 
 [Implementation](src/main/java/parcel/Transfers.java) · [Tests](src/test/java/parcel/RecoveryTest.java) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md) · [CI runs](https://github.com/MohitDesabathina/cloudparcel/actions/workflows/ci.yml)
 
-[Regression test](https://github.com/MohitDesabathina/cloudparcel/blob/10821dbefde34faab1a6be2bc8b1904d4edab2d9/src/test/java/parcel/RecoveryTest.java#L18) · Corrupt a staged part and follow how the upload repairs it while retaining the valid parts.
+[Regression test](https://github.com/MohitDesabathina/cloudparcel/blob/10821dbefde34faab1a6be2bc8b1904d4edab2d9/src/test/java/parcel/RecoveryTest.java#L18) · Restore a missing part and a corrupted part, then check the whole-file digest and the archived corrupt byte.
 
 > **Project history.** Published on GitHub in December 2026. The commit history includes reconstructed milestones. [Development notes](STATUS.md) explain the dates and the scope of the tests.
 
