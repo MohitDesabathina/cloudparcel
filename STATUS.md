@@ -1,3 +1,5 @@
+> **Historical development log.** Checkpoints, pending tasks and artifact paths refer to the local builds described below. Files mentioned here may be absent from this checkout. See the [README](README.md) for usage instructions and notes on reconstructed dates.
+
 # IMPLEMENTING | New app. Requirements inspected. Next resolve S3Mock, ElasticMQ and CDK compatibility.
 Fixed SQS builder argument. Maven test 1/1 exit 0 59.261s evidence/cloud2.log. Multipart storage and restart verified. Next transfer and CDK assertions.
 Maven -o test 2/2 in 64s exit 0 including CDK App.synth. verify offline setup 979 entries exit 0. Packaged probe HTTP resume, scan, signed download 5242883 bytes verified 15.845s and 28.617s exit 0. Light/dark inspected. OSV 304 rows, four flags. Next benchmark and release.
