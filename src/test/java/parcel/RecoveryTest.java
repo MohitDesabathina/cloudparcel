@@ -87,4 +87,37 @@ class RecoveryTest {
         Files.write(root.resolve(UUID.randomUUID()+".json"),new byte[METADATA_LIMIT+1]);
         assertThrows(IOException.class,this::open);
     }
+
+    @Test void resumeWithVerifiedPrefixAndRepairOnlyCorruptTail() throws Exception {
+        byte[] prefix = new byte[PART];
+        byte[] tail = {42};
+        byte[] whole = Arrays.copyOf(prefix, PART + 1);
+        whole[PART] = tail[0];
+        UUID id;
+        try (var t = open()) {
+            id = t.start(whole.length, sha(whole)).id();
+            t.put(id, 0, sha(prefix), prefix);
+            t.put(id, 1, sha(tail), tail);
+            Files.write(t.part(id, 1), new byte[]{9});
+        }
+
+        try (var t = open()) {
+            var plan = t.plan(id);
+            assertEquals(List.of("VERIFIED", "CORRUPT"),
+                    plan.parts().stream().map(PartInfo::status).toList());
+            assertEquals(PART, plan.verifiedBytes());
+            assertEquals("INCOMPLETE", plan.integrity());
+
+            t.put(id, 1, sha(tail), tail);
+            assertEquals(tail.length, t.usage().archivedBytes());
+        }
+
+        try (var t = open()) {
+            var repaired = t.plan(id);
+            assertEquals("VERIFIED", repaired.integrity());
+            assertEquals(whole.length, repaired.verifiedBytes());
+            assertEquals(sha(whole), repaired.wholeDigest());
+            assertEquals(tail.length, t.usage().archivedBytes());
+        }
+    }
 }
