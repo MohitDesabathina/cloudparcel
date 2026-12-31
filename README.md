@@ -2,7 +2,11 @@
 
 CloudParcel stages synthetic files in 5 MiB parts, verifies their contents and processes them through local S3 and SQS emulators. A damaged part can be repaired without discarding the rest of the upload.
 
-[Implementation](src/main/java/parcel/Transfers.java) · [Tests](src/test/java/parcel/RecoveryTest.java) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md)
+[Implementation](src/main/java/parcel/Transfers.java) · [Tests](src/test/java/parcel/RecoveryTest.java) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md) · [CI runs](https://github.com/MohitDesabathina/cloudparcel/actions/workflows/ci.yml)
+
+[Regression test](https://github.com/MohitDesabathina/cloudparcel/blob/10821dbefde34faab1a6be2bc8b1904d4edab2d9/src/test/java/parcel/RecoveryTest.java#L18) · Corrupt a staged part and follow how the upload repairs it while retaining the valid parts.
+
+> **Project history.** Published on GitHub in December 2026. The commit history includes reconstructed milestones. [Development notes](STATUS.md) explain the dates and the scope of the tests.
 
 ## Local setup
 
@@ -14,7 +18,3 @@ Quota is 256 MiB logical content or 256 reservations per workspace including sta
 
 ## Multipart upload recovery
 Inspect the integrity plan with GET /api/{id}/plan. Restore missing parts using the original file code and settings. A whole-file mismatch requires an explicit restart. POST /api/{id}/restart with X-Parcel local and X-Digest matching the reserved digest archives unfinished data before retry. Recovery storage is limited to 256 MiB and 4096 backups. Inspect archive usage before continuing.
-
-## Project history
-
-Some Git dates represent reconstructed portfolio milestones and may differ from actual development dates. [Development notes](STATUS.md) record local checks and limitations.
