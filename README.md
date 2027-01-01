@@ -2,6 +2,12 @@
 
 CloudParcel stages synthetic files in 5 MiB parts, verifies their contents and processes them through local S3 and SQS emulators. A damaged part can be repaired without discarding the rest of the upload.
 
+### What if an upload receipt is lost?
+
+Run `mvn -Dtest=MultipartRetryTest test` with JDK 21 and Maven. The [integration test](src/test/java/parcel/MultipartRetryTest.java) drops the first successful part response after the SDK sends it to S3Mock. It checks that the client aborts the multipart session and leaves both verified parts on disk. After reopening the staging directory, a second finish request uploads both parts in a new session. ElasticMQ delivers the scan request, and the test compares the stored object byte for byte.
+
+This exercises an application retry with local emulators. It does not measure SDK backoff, emulate a network timeout or verify AWS behavior.
+
 [Implementation](src/main/java/parcel/Transfers.java) · [Tests](src/test/java/parcel/RecoveryTest.java) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md) · [CI runs](https://github.com/MohitDesabathina/cloudparcel/actions/workflows/ci.yml)
 
 [Regression test](https://github.com/MohitDesabathina/cloudparcel/blob/10821dbefde34faab1a6be2bc8b1904d4edab2d9/src/test/java/parcel/RecoveryTest.java#L18) · Restore a missing part and a corrupted part, then check the whole-file digest and the archived corrupt byte.
